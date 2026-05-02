@@ -1,0 +1,9 @@
+name = "AiyagariPset"
+uuid = "dc70f41a-5010-4d28-a40c-714000000001"
+authors = ["ECON 714"]
+version = "0.1.0"
+
+[deps]
+DelimitedFiles = "8bb1440f-4735-579b-a4ab-409b98df4dab"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"

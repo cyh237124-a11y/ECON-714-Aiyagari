@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,float}
+\usepackage{svg}
+\usepackage[hidelinks]{hyperref}
+
+\IfFileExists{output/Benchmark_summary.tex}{\input{output/Benchmark_summary.tex}}{
+  \newcommand{\BenchmarkPhi}{0.0000}
+  \newcommand{\BenchmarkRate}{Run Julia first}
+  \newcommand{\BenchmarkCapital}{Run Julia first}
+  \newcommand{\BenchmarkWage}{Run Julia first}
+  \newcommand{\BenchmarkAssetCV}{Run Julia first}
+  \newcommand{\BenchmarkAssetMean}{Run Julia first}
+  \newcommand{\BenchmarkAssetStd}{Run Julia first}
+}
+\IfFileExists{output/LooseCredit_summary.tex}{\input{output/LooseCredit_summary.tex}}{
+  \newcommand{\LooseCreditPhi}{4.0000}
+  \newcommand{\LooseCreditRate}{Run Julia first}
+  \newcommand{\LooseCreditCapital}{Run Julia first}
+  \newcommand{\LooseCreditWage}{Run Julia first}
+  \newcommand{\LooseCreditAssetCV}{Run Julia first}
+  \newcommand{\LooseCreditAssetMean}{Run Julia first}
+  \newcommand{\LooseCreditAssetStd}{Run Julia first}
+}
+
+\newcommand{\maybeincludesvg}[2]{
+  \IfFileExists{#1.svg}{
+    \begin{figure}[H]\centering
+    \includesvg[width=0.82\textwidth]{#1}
+    \caption{#2}
+    \end{figure}
+  }{}
+}
+
+\title{Computing a General Equilibrium Model of an Incomplete Market Economy}
+\author{ECON 714: Aiyagari (1994) Problem Set}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Exercise 1}
+
+Given prices $(r,w)$, the household's stochastic dynamic programming problem is
+\[
+V(a,l)=\max_{a'\geq -\phi}
+\left\{
+u\left(wl+(1+r)a-a'\right)
++\beta\sum_{l'}\Pi(l'|l)V(a',l')
+\right\},
+\]
+subject to
+\[
+c=wl+(1+r)a-a'\geq 0.
+\]
+The borrowing constraint cannot be arbitrarily loose. To avoid allowing households to roll
+over debt forever, the exogenous limit must be no looser than the natural borrowing limit.
+Since labor income is bounded below by $l_{\min}>0$, a sufficient natural limit is
+\[
+\phi \leq \frac{w l_{\min}}{r},
+\]
+for $r>0$. Thus the maximum sustainable borrowing limit increases with the lowest possible
+labor income $l_{\min}$ and with the wage $w$, and decreases with the interest rate $r$.
+
+With CRRA utility, $u'(c)=c^{-\sigma}$. If the constraint does not bind, the Euler equation is
+\[
+c_t^{-\sigma}
+=\beta(1+r)\mathbb{E}_t\left[c_{t+1}^{-\sigma}\right].
+\]
+With the borrowing constraint, the Kuhn-Tucker conditions can be written as
+\[
+c_t^{-\sigma}\geq
+\beta(1+r)\mathbb{E}_t\left[c_{t+1}^{-\sigma}\right],
+\qquad a_{t+1}\geq -\phi,
+\]
+with equality in the Euler equation whenever $a_{t+1}>-\phi$.
+
+\section*{Exercise 2}
+
+The representative firm solves
+\[
+\max_{K,N}\; AK^\alpha N^{1-\alpha}-(r+\delta)K-wN.
+\]
+The first order conditions are
+\[
+r+\delta=\alpha A K^{\alpha-1}N^{1-\alpha},
+\qquad
+w=(1-\alpha)AK^\alpha N^{-\alpha}.
+\]
+Because aggregate labor is exogenous and normalized to $N=1$, these become
+\[
+r+\delta=\alpha A K^{\alpha-1},
+\qquad
+w=(1-\alpha)AK^\alpha.
+\]
+Hence the firm's capital demand curve is
+\[
+K_d(r)=\left(\frac{\alpha A}{r+\delta}\right)^{1/(1-\alpha)}.
+\]
+
+\section*{Exercise 3}
+
+A stationary competitive equilibrium consists of prices $(r,w)$, value function $V(a,l)$,
+policy functions $g_a(a,l)$ and $g_c(a,l)$, aggregate capital $K$, and a stationary
+distribution $\mu(a,l)$ such that:
+\begin{enumerate}
+  \item Given $(r,w)$, households solve the dynamic programming problem in Exercise 1.
+  \item Given $(r,w)$, firms satisfy the first order conditions in Exercise 2.
+  \item The distribution is invariant under the savings policy and the Markov income process:
+  if $a'=g_a(a,l)$, then next period's distribution is again $\mu$.
+  \item Markets clear:
+  \[
+  K=\sum_l\int a\,d\mu(a,l),\qquad N=1.
+  \]
+\end{enumerate}
+
+\section*{Numerical Setup for Exercises 5--10}
+
+The numbering below follows the problem set. The PDF skips directly from Exercise 3 to
+Exercise 5.
+
+I use the parameters specified in the problem set:
+\[
+\beta=0.96,\quad A=1,\quad \alpha=0.36,\quad \delta=0.06,\quad \sigma=2.
+\]
+The uploaded income states are
+\[
+\log l\in\{-0.5,-0.25,0,0.25,0.5\}.
+\]
+The code solves the household problem by value function iteration on a discrete asset grid
+$a\in[-\phi,40]$, computes the stationary distribution by forward iteration, and finds the
+interest rate that clears the capital market.
+
+\section*{Exercise 5}
+
+For the benchmark case $\phi=0$, Figure \ref{fig:benchmark-value} plots the value function
+over assets for each labor income state. The value functions are increasing because a higher
+asset position expands the household's feasible consumption-savings set. They are concave:
+additional wealth is valuable, but its marginal value declines because utility is concave
+and households smooth consumption over income states.
+
+\IfFileExists{figures/Benchmark_value_functions.svg}{
+\begin{figure}[H]\centering
+\includesvg[width=0.82\textwidth]{figures/Benchmark_value_functions}
+\caption{Value functions for each labor income state, benchmark case $\phi=0$.}
+\label{fig:benchmark-value}
+\end{figure}}{}
+
+\section*{Exercise 6}
+
+Figure \ref{fig:benchmark-asset-policy} plots the policy function for next period assets
+$a'$, and Figure \ref{fig:benchmark-consumption-policy} plots the implied consumption policy.
+The savings policy is increasing in current assets. For a given asset level, high-income
+households save more because their current resources are higher, while low-income households
+save less and may remain close to the borrowing constraint. Consumption increases with both
+assets and labor income, but less than one-for-one because households use assets to smooth
+idiosyncratic income risk.
+
+\IfFileExists{figures/Benchmark_asset_policy.svg}{
+\begin{figure}[H]\centering
+\includesvg[width=0.82\textwidth]{figures/Benchmark_asset_policy}
+\caption{Savings policy $a'=g_a(a,l)$, benchmark case $\phi=0$.}
+\label{fig:benchmark-asset-policy}
+\end{figure}}{}
+
+\IfFileExists{figures/Benchmark_consumption_policy.svg}{
+\begin{figure}[H]\centering
+\includesvg[width=0.82\textwidth]{figures/Benchmark_consumption_policy}
+\caption{Consumption policy $c=g_c(a,l)$, benchmark case $\phi=0$.}
+\label{fig:benchmark-consumption-policy}
+\end{figure}}{}
+
+\section*{Exercise 7}
+
+The stationary equilibrium interest rate and aggregate capital in the benchmark economy are
+\[
+r=\BenchmarkRate,\qquad K=\BenchmarkCapital.
+\]
+The corresponding wage is
+\[
+w=\BenchmarkWage.
+\]
+
+\section*{Exercise 8}
+
+Figure \ref{fig:benchmark-distribution} plots the stationary distribution of assets in the
+benchmark economy. The distribution is concentrated at relatively low asset holdings but has
+a long right tail because households accumulate precautionary wealth against bad labor-income
+states. The coefficient of variation for assets is
+\[
+\frac{\operatorname{sd}(a)}{\operatorname{mean}(a)}
+=\BenchmarkAssetCV.
+\]
+
+\IfFileExists{figures/Benchmark_asset_distribution.svg}{
+\begin{figure}[H]\centering
+\includesvg[width=0.82\textwidth]{figures/Benchmark_asset_distribution}
+\caption{Stationary asset distribution, benchmark case $\phi=0$.}
+\label{fig:benchmark-distribution}
+\end{figure}}{}
+
+\section*{Exercise 9}
+
+Figure \ref{fig:benchmark-capital-market} plots capital supply and capital demand in
+$(K,r)$ space. Capital demand slopes downward in the interest rate because a higher rental
+cost lowers the firm's desired capital stock. Capital supply slopes upward over the relevant
+range because a higher interest rate increases the return to saving. The equilibrium is where
+the two curves intersect.
+
+\IfFileExists{figures/Benchmark_capital_market.svg}{
+\begin{figure}[H]\centering
+\includesvg[width=0.82\textwidth]{figures/Benchmark_capital_market}
+\caption{Capital supply and capital demand, benchmark case $\phi=0$.}
+\label{fig:benchmark-capital-market}
+\end{figure}}{}
+
+\section*{Exercise 10}
+
+With a looser borrowing constraint, $\phi=4.0$, the stationary equilibrium is
+\[
+r=\LooseCreditRate,\qquad K=\LooseCreditCapital.
+\]
+The coefficient of variation for assets is
+\[
+\LooseCreditAssetCV.
+\]
+Relative to the benchmark, the looser borrowing constraint lets households borrow in low
+income states instead of accumulating as much precautionary wealth ex ante. This lowers
+aggregate desired asset holdings and therefore lowers equilibrium capital. Since capital is
+scarcer, the equilibrium interest rate rises relative to the benchmark.
+
+\IfFileExists{figures/LooseCredit_asset_policy.svg}{
+\begin{figure}[H]\centering
+\includesvg[width=0.82\textwidth]{figures/LooseCredit_asset_policy}
+\caption{Savings policy with looser borrowing constraint $\phi=4$.}
+\label{fig:loose-asset-policy}
+\end{figure}}{}
+
+\IfFileExists{figures/LooseCredit_asset_distribution.svg}{
+\begin{figure}[H]\centering
+\includesvg[width=0.82\textwidth]{figures/LooseCredit_asset_distribution}
+\caption{Stationary asset distribution with looser borrowing constraint $\phi=4$.}
+\label{fig:loose-distribution}
+\end{figure}}{}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Case & $\phi$ & $r$ & $K$ & Asset CV \\
+\midrule
+Benchmark & \BenchmarkPhi & \BenchmarkRate & \BenchmarkCapital & \BenchmarkAssetCV \\
+Loose borrowing limit & \LooseCreditPhi & \LooseCreditRate & \LooseCreditCapital & \LooseCreditAssetCV \\
+\bottomrule
+\end{tabular}
+\caption{Summary of stationary equilibrium results.}
+\end{table}
+
+\end{document}

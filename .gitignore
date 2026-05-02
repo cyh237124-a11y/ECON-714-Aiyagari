@@ -1,0 +1,56 @@
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# Local archives/backups
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# Julia local files
+Manifest.toml
+.julia/
+*.ji
+
+# Generated project outputs
+output/
+figures/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+*.dvi
+*.nav
+*.snm
+*.vrb
+*.lof
+*.lot
+*.lol
+*.ilg
+*.ind
+
+# LaTeX generated SVG/PDF conversion intermediates
+svg-inkscape/
+*.pdf_tex
+
+# Python/cache files from helper scripts or notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
